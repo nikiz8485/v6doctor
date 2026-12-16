@@ -1,0 +1,55 @@
+{
+  "dns": {
+    "www.google.com": {
+      "ok": true,
+      "ms": 14.0,
+      "error": null
+    },
+    "www.cloudflare.com": {
+      "ok": true,
+      "ms": 14.0,
+      "error": null
+    },
+    "ipv6.google.com": {
+      "ok": true,
+      "ms": 14.0,
+      "error": null
+    }
+  },
+  "tcp": {
+    "2606:4700:4700::1111": {
+      "ok": true,
+      "ms": 12.4,
+      "error": null
+    },
+    "2001:4860:4860::8888": {
+      "ok": true,
+      "ms": 14.1,
+      "error": null
+    },
+    "1.1.1.1": {
+      "ok": true,
+      "ms": 11.8,
+      "error": null
+    },
+    "8.8.8.8": {
+      "ok": true,
+      "ms": 13.0,
+      "error": null
+    }
+  },
+  "tls6": {
+    "ok": false,
+    "ms": null,
+    "error": "TimeoutError: timed out",
+    "handshake": true,
+    "bytes": 1369
+  },
+  "tls4": {
+    "ok": true,
+    "ms": 58.0,
+    "error": null,
+    "handshake": true,
+    "bytes": 20480
+  }
+}

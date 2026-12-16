@@ -1,0 +1,19 @@
+[
+  {
+    "dst": "fd12:3456:789a:1::/64",
+    "dev": "eth0",
+    "protocol": "ra",
+    "metric": 100,
+    "flags": [],
+    "expires": 86395,
+    "pref": "medium"
+  },
+  {
+    "dst": "fe80::/64",
+    "dev": "eth0",
+    "protocol": "kernel",
+    "metric": 256,
+    "flags": [],
+    "pref": "medium"
+  }
+]

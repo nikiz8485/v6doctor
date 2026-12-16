@@ -1,0 +1,10 @@
+[
+  {
+    "dst": "fe80::/64",
+    "dev": "eth0",
+    "protocol": "kernel",
+    "metric": 256,
+    "flags": [],
+    "pref": "medium"
+  }
+]

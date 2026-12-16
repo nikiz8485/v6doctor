@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "v6doctor"
+version = "0.1.0"
+description = "Explain why IPv6 does not work (or is slow) on this Linux machine"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+classifiers = ["Operating System :: POSIX :: Linux", "Topic :: System :: Networking"]
+
+[project.scripts]
+v6doctor = "v6doctor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

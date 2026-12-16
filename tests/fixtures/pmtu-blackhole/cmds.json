@@ -1,0 +1,5 @@
+{
+  "nmcli -t -f DEVICE,STATE,CONNECTION device": "eth0:connected:Wired connection 1\nlo:unmanaged:\n",
+  "nmcli -g ipv6.method connection show Wired connection 1": "auto\n",
+  "tracepath -6 -n -m 12 2606:4700:4700::1111": " 1?: [LOCALHOST]                        0.021ms pmtu 1500\n 1:  2001:db8:1::1                          0.612ms\n 1:  2001:db8:1::1                          0.480ms\n 2:  2001:db8:ffff::1                        4.931ms asymm  3 pmtu 1492\n 3:  no reply\n 4:  no reply\n     Too many hops: pmtu 1492\n     Resume: pmtu 1492\n"
+}

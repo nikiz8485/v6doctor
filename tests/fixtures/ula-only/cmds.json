@@ -1,0 +1,4 @@
+{
+  "nmcli -t -f DEVICE,STATE,CONNECTION device": "eth0:connected:Wired connection 1\nlo:unmanaged:\n",
+  "nmcli -g ipv6.method connection show Wired connection 1": "auto\n"
+}
