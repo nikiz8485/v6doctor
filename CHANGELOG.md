@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.2 – 2026-12-16
+
+- `broken-ipv6-slow` now says whether IPv6 fails by timeout (slow loading) or immediately (fast fallback to IPv4, IPv6 unusable). Found in real Docker scenarios.
+
 ## v0.1.1 – 2026-12-16
 
 - Fix: a link-local address that is still `tentative` right after link-up (duplicate address detection running) is no longer reported as an address problem. Found in real Docker scenarios.

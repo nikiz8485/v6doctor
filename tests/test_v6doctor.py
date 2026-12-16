@@ -115,6 +115,17 @@ class FindingTests(unittest.TestCase):
         self.assertEqual(fs[0]["severity"], "error")
         self.assertIn("gai.conf", fs[0]["fix"])
 
+    def test_broken_ipv6_immediate_failure_is_not_called_slow(self):
+        # seen for real in Docker: ENETUNREACH fails fast, no Happy Eyeballs wait
+        def f(s):
+            for h, r in s["probes"]["tcp"].items():
+                if ":" in h:
+                    r.update(ok=False, ms=None, error="OSError: [Errno 101] Network is unreachable")
+        fs = checks.diagnose(mutated(f, "broken-v6"))
+        self.assertEqual(fs[0]["id"], "broken-ipv6-slow")
+        self.assertNotIn("slow loading", fs[0]["title"])
+        self.assertIn("immediate", fs[0]["detail"])
+
     def test_pmtu_blackhole(self):
         fs = checks.diagnose(snap("pmtu-blackhole"))
         self.assertEqual([f["id"] for f in fs], ["pmtu-blackhole"])

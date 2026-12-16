@@ -203,12 +203,16 @@ def _probe_checks(s, i):
                       f"TCP connects on port 443 failed over both families ({errs}). Cannot judge IPv6 "
                       "in isolation.", "Check upstream connectivity first (router, ISP, firewall).")]
         sev = "error" if aaaa else "warn"
-        out.append(F("broken-ipv6-slow", sev, "IPv6 looks configured but does not work (slow loading)",
+        slow = any("timed out" in (r["error"] or "") or "TimeoutError" in (r["error"] or "") for r in tcp6)
+        effect = ("Clients try IPv6 first and wait for the timeout before falling back to IPv4 "
+                  "(Happy Eyeballs delay)." if slow else
+                  "The failure is immediate, so clients fall back to IPv4 quickly, but IPv6 is unusable.")
+        out.append(F("broken-ipv6-slow", sev, "IPv6 looks configured but does not work"
+                     + (" (slow loading)" if slow else ""),
                      f"Global address and default route are present"
                      + (f" and DNS returns AAAA for {len(aaaa)}/{len(p['dns'])} names" if aaaa
                         else ", but DNS returns no AAAA (currently hides the problem)")
-                     + f", yet IPv6 TCP connects fail ({errs}) while IPv4 works. Clients try IPv6 "
-                     "first and wait for the timeout before falling back to IPv4 (Happy Eyeballs delay).",
+                     + f", yet IPv6 TCP connects fail ({errs}) while IPv4 works. {effect}",
                      "Fix the router/ISP IPv6 path (firewall, missing upstream route, broken prefix). "
                      f"Last resort: sudo sysctl -w net.ipv6.conf.{i}.disable_ipv6=1 (also hides the "
                      "symptom, loses IPv6), or prefer IPv4 in /etc/gai.conf with 'precedence ::ffff:0:0/96 100'."))
