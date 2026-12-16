@@ -18,3 +18,8 @@ jobs:
         run: python -m v6doctor --offline || [ $? -eq 1 ]
       - name: Real run with probes (runner network; exit 0 or 1 is fine)
         run: python -m v6doctor || [ $? -eq 1 ]
+  docker-scenarios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tests/docker/scenarios.sh
