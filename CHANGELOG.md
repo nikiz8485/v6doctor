@@ -3,6 +3,7 @@
 ## v0.1.2 – 2026-12-16
 
 - `broken-ipv6-slow` now says whether IPv6 fails by timeout (slow loading) or immediately (fast fallback to IPv4, IPv6 unusable). Found in real Docker scenarios.
+- README example is now real output from the Docker scenario job instead of a fixture.
 
 ## v0.1.1 – 2026-12-16
 

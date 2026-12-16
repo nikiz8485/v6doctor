@@ -49,29 +49,35 @@ When a root cause is found, its consequences are not reported separately (for ex
 
 ## Example
 
-From the test fixture `broken-v6` (replayed with the hidden `--replay DIR` flag, which feeds recorded command output and probe results instead of touching the system; used by the tests):
-
-    python3 -m v6doctor --replay tests/fixtures/broken-v6
+A real run, from the CI job that starts Docker containers with real IPv6 states (`tests/docker/scenarios.sh`). This container is on a Docker network with a global prefix and an IPv6 default route, but the host has no IPv6 uplink:
 
 ```
 v6doctor 0.1.2
 interface:     eth0
-  global:      2001:db8:1:0:a00:27ff:fe4e:66a1/64, 2001:db8:1:0:5c1e:93aa:7d20:4b18/64
+  global:      2001:db8:1::2/64
   ULA:         -
-  link-local:  fe80::a00:27ff:fe4e:66a1/64
-default route: v6 via fe80::1 dev eth0 (ra); v4 via 192.0.2.1 dev eth0 (dhcp)
-manager:       NetworkManager (connection 'Wired connection 1', ipv6.method=auto)
+  link-local:  fe80::88e9:4aff:fe73:8174/64
+default route: v6 via 2001:db8:1::1 dev eth0; v4 via 172.18.0.1 dev eth0
+manager:       unknown
 
-[ERR] IPv6 looks configured but does not work (slow loading) (broken-ipv6-slow)
+[ERR] IPv6 looks configured but does not work (broken-ipv6-slow)
       Global address and default route are present and DNS returns AAAA for 3/3 names, yet
-      IPv6 TCP connects fail (2606:4700:4700::1111: TimeoutError: timed out;
-      2001:4860:4860::8888: TimeoutError: timed out) while IPv4 works. Clients try IPv6
-      first and wait for the timeout before falling back to IPv4 (Happy Eyeballs delay).
+      IPv6 TCP connects fail (2606:4700:4700::1111: OSError: [Errno 101] Network is
+      unreachable; 2001:4860:4860::8888: OSError: [Errno 101] Network is unreachable)
+      while IPv4 works. The failure is immediate, so clients fall back to IPv4 quickly,
+      but IPv6 is unusable.
       fix: Fix the router/ISP IPv6 path (firewall, missing upstream route, broken prefix).
       Last resort: sudo sysctl -w net.ipv6.conf.eth0.disable_ipv6=1 (also hides the
       symptom, loses IPv6), or prefer IPv4 in /etc/gai.conf with 'precedence ::ffff:0:0/96
       100'.
+
+[INFO] IPv6 privacy extensions are off (privacy-extensions)
+      net.ipv6.conf.eth0.use_tempaddr=0: outgoing connections use the stable address
+      derived from the interface, which can be tracked.
+      fix: sudo sysctl -w net.ipv6.conf.eth0.use_tempaddr=2 (persist in /etc/sysctl.d/).
 ```
+
+The same job also checks a ULA-only network (`no-global-address`), a container with IPv6 disabled by sysctl (`kernel-disabled`) and an `--offline` run (`ok`). The remaining cases (PMTU blackhole, NetworkManager settings, Router Advertisements ignored) are covered by fixture tests; `--replay tests/fixtures/<name>` renders them, e.g. `python3 -m v6doctor --replay tests/fixtures/pmtu-blackhole`.
 
 ## Limits
 
