@@ -91,6 +91,14 @@ class FindingTests(unittest.TestCase):
         self.assertEqual([x["id"] for x in fs], ["address-problems"])
         self.assertEqual(fs[0]["severity"], "error")
 
+    def test_tentative_link_local_is_not_a_problem(self):
+        # seen for real in Docker: fe80:: is tentative right after link-up
+        def f(s):
+            for ai in s["addr6"][1]["addr_info"]:
+                if ai["scope"] == "link":
+                    ai["tentative"] = True
+        self.assertEqual(ids(mutated(f)), ["ok"])
+
     def test_address_problems_deprecated_all(self):
         def f(s):
             for ai in s["addr6"][1]["addr_info"]:

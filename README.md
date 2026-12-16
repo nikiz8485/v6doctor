@@ -54,7 +54,7 @@ From the test fixture `broken-v6` (replayed with the hidden `--replay DIR` flag,
     python3 -m v6doctor --replay tests/fixtures/broken-v6
 
 ```
-v6doctor 0.1.0
+v6doctor 0.1.1
 interface:     eth0
   global:      2001:db8:1:0:a00:27ff:fe4e:66a1/64, 2001:db8:1:0:5c1e:93aa:7d20:4b18/64
   ULA:         -

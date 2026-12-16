@@ -31,6 +31,11 @@ def _usable(ai):
                 or ai.get("preferred_life_time") == 0)
 
 
+def _faulty(ai, is_gua):
+    # tentative alone is normal for ~1 s after link-up (DAD running), so it is not a fault
+    return bool(ai.get("dadfailed")) or (is_gua and (ai.get("deprecated") or ai.get("preferred_life_time") == 0))
+
+
 def _route_str(r):
     if not r:
         return None
@@ -150,16 +155,16 @@ def _addr_route_checks(s, i):
                   f"{i} has only link-local {', '.join(map(_fmt, g['ll'])) or '(nothing)'}. No Router "
                   "Advertisement with a prefix was accepted: the router sends none, or the host ignores it."
                   f"{_rdisc_note(s)}", _router_fix() + " Host side: " + _enable_hint(s))]
-    bad = [a for a in g["gua"] + g["ll"] if not _usable(a)]
+    bad = [a for a in g["gua"] if _faulty(a, True)] + [a for a in g["ll"] if _faulty(a, False)]
     usable = [a for a in g["gua"] if _usable(a)]
     if bad:
         def why(a):
-            return "dadfailed" if a.get("dadfailed") else "tentative" if a.get("tentative") else "deprecated"
+            return "dadfailed" if a.get("dadfailed") else "deprecated"
         f = F("address-problems", "warn" if usable else "error", "Problem with IPv6 address state",
               "; ".join(f"{_fmt(a)} is {why(a)}" for a in bad)
-              + ("" if usable else ". No usable global address is left.")
+              + ("." if usable else ". No usable global address is left.")
               + " dadfailed means another host uses the same address; deprecated means the lifetime ran out "
-              "(RAs stopped renewing it); tentative means duplicate address detection has not finished.",
+              "(RAs stopped renewing it).",
               "Check for duplicate addresses/MACs on the LAN; renew with 'nmcli connection up <conn>' or "
               "'networkctl renew'; check the router still sends RAs with a non-zero preferred lifetime.")
         if not usable:
